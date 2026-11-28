@@ -1,7 +1,7 @@
-// charts.js — pustaka grafik SVG buatan sendiri (tanpa pustaka luar).
-// Setiap fungsi mengembalikan string SVG yang siap disisipkan. Semua grafik
-// memakai sumbu dan tick yang rapi, label nilai, dan <title> untuk tooltip
-// bawaan peramban. Warna memakai palet situs (lihat styles/main.css).
+// charts.js — a hand-built SVG chart library (no outside libraries).
+// Every function returns a ready-to-insert SVG string. All charts use tidy
+// axes and ticks, value labels, and a <title> for the browser's built-in
+// tooltip. Colours use the site palette (see styles/main.css).
 
 const C = {
   blue: '#1d5fae', teal: '#0e8a7b', amber: '#d97706', coral: '#dc4a3a',
@@ -11,7 +11,7 @@ const C = {
 
 function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
 
-// Tick "cantik" untuk sumbu: membulatkan langkah ke 1/2/5 × 10^n.
+// "Nice" axis ticks: round the step to 1/2/5 × 10^n.
 export function niceTicks(min, max, count = 4) {
   if (min === max) { min -= 1; max += 1; }
   const span = max - min, step0 = span / count;
@@ -24,18 +24,18 @@ export function niceTicks(min, max, count = 4) {
   return { lo, hi, step, ticks };
 }
 
-// Format angka sumbu: padat, tanpa desimal bila besar.
+// Compact axis numbers: no decimals when large.
 export function axisNum(v) {
   const a = Math.abs(v);
-  if (a >= 1e12) return (v / 1e12).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' T';
-  if (a >= 1e9) return (v / 1e9).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' M';
-  if (a >= 1e6) return (v / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' jt';
-  if (a >= 1000) return v.toLocaleString('id-ID', { maximumFractionDigits: 0 });
+  if (a >= 1e12) return (v / 1e12).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' T';
+  if (a >= 1e9) return (v / 1e9).toLocaleString('en-US', { maximumFractionDigits: 1 }) + ' B';
+  if (a >= 1e6) return (v / 1e6).toLocaleString('en-US', { maximumFractionDigits: 1 }) + ' M';
+  if (a >= 1000) return v.toLocaleString('en-US', { maximumFractionDigits: 0 });
   if (Number.isInteger(v)) return String(v);
-  return v.toLocaleString('id-ID', { maximumFractionDigits: 2 });
+  return v.toLocaleString('en-US', { maximumFractionDigits: 2 });
 }
 
-// Kerangka sumbu: grid, tick Y, label tahun X. Mengembalikan {svg, x, y} helper.
+// Axis frame: grid, Y ticks, X year labels. Returns {svg, x, y} helpers.
 function frame(w, h, pad, yTicks, xLabels, yFmt) {
   const iw = w - pad.l - pad.r, ih = h - pad.t - pad.b;
   const y = (v) => pad.t + ih - ((v - yTicks.lo) / (yTicks.hi - yTicks.lo)) * ih;
@@ -54,7 +54,7 @@ function frame(w, h, pad, yTicks, xLabels, yFmt) {
   return { svg: s, x: (i) => pad.l + (n === 1 ? iw / 2 : (i / (n - 1)) * iw), y, iw, ih };
 }
 
-// Grafik garis ganda (dua deret dalam satu sumbu, mis. ekspor vs impor).
+// Multi-line chart (two series on one axis, e.g. exports vs imports).
 // seriesList: [{series, color, name}]
 export function multiLineChart(seriesList, opts = {}) {
   const w = opts.w || 560, h = opts.h || 260;
@@ -64,7 +64,7 @@ export function multiLineChart(seriesList, opts = {}) {
   const yt = niceTicks(min - (max - min) * 0.08, max + (max - min) * 0.08);
   const labels = seriesList[0].series.map((p) => String(p[0]));
   const f = frame(w, h, pad, yt, labels, axisNum);
-  let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Grafik garis ganda ${esc(opts.label || '')}">`;
+  let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Multi-line chart ${esc(opts.label || '')}">`;
   s += f.svg;
   for (const item of seriesList) {
     const pts = item.series.map((p, i) => [f.x(i), f.y(p[1])]);
@@ -77,7 +77,7 @@ export function multiLineChart(seriesList, opts = {}) {
   return s + '</svg>';
 }
 
-// Grafik garis (satu deret) dengan area.
+// Line chart (one series) with area fill.
 export function lineChart(series, opts = {}) {
   const w = opts.w || 560, h = opts.h || 260;
   const pad = { t: 14, r: 12, b: 26, l: 64 };
@@ -89,7 +89,7 @@ export function lineChart(series, opts = {}) {
   const pts = series.map((p, i) => [f.x(i), f.y(p[1])]);
   const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
   const color = opts.color || C.blue;
-  let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Grafik garis ${esc(opts.label || '')}" preserveAspect-ratio="xMidYMid meet">`;
+  let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Line chart ${esc(opts.label || '')}" preserveAspect-ratio="xMidYMid meet">`;
   s += f.svg;
   if (opts.area !== false) {
     const base = f.y(yt.lo);
@@ -104,7 +104,7 @@ export function lineChart(series, opts = {}) {
   return s + '</svg>';
 }
 
-// Grafik batang vertikal (untuk deret waktu atau kategori).
+// Vertical bar chart (for a time series or categories).
 export function barChart(series, opts = {}) {
   const w = opts.w || 560, h = opts.h || 260;
   const pad = { t: 22, r: 12, b: 26, l: 64 };
@@ -115,7 +115,7 @@ export function barChart(series, opts = {}) {
   const f = frame(w, h, pad, yt, labels, axisNum);
   const n = series.length, slot = f.iw / n, bw = Math.min(34, slot * 0.62);
   const color = opts.color || C.teal;
-  let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Grafik batang ${esc(opts.label || '')}">`;
+  let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Bar chart ${esc(opts.label || '')}">`;
   s += f.svg;
   const zeroY = f.y(0);
   series.forEach((p, i) => {
@@ -128,14 +128,14 @@ export function barChart(series, opts = {}) {
   return s + '</svg>';
 }
 
-// Grafik batang bertumpuk 100% (untuk komposisi, mis. sektor pekerjaan).
+// 100% stacked bars (for composition, e.g. employment by sector).
 // rows: [{label, parts: [{name, value, color}]}]
 export function stackedBars(rows, opts = {}) {
   const w = opts.w || 560, h = opts.h || 260;
   const pad = { t: 16, r: 12, b: 26, l: 44 };
   const iw = w - pad.l - pad.r, ih = h - pad.t - pad.b;
   const n = rows.length, slot = iw / n, bw = Math.min(40, slot * 0.6);
-  let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Grafik batang bertumpuk ${esc(opts.label || '')}">`;
+  let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Stacked bar chart ${esc(opts.label || '')}">`;
   for (let g = 0; g <= 4; g++) {
     const yy = pad.t + (ih * g) / 4;
     s += `<line x1="${pad.l}" y1="${yy}" x2="${w - pad.r}" y2="${yy}" stroke="${C.light}"/>`;
@@ -155,12 +155,12 @@ export function stackedBars(rows, opts = {}) {
   return s + '</svg>';
 }
 
-// Donat (untuk komposisi satu tahun). parts: [{name, value, color}]
+// Donut (composition for one year). parts: [{name, value, color}]
 export function donutChart(parts, opts = {}) {
   const size = opts.size || 220, th = opts.thickness || 34;
   const cx = size / 2, cy = size / 2, r = size / 2 - 6, r2 = r - th;
   const total = parts.reduce((a, p) => a + p.value, 0);
-  let s = `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Grafik donat ${esc(opts.label || '')}" width="${size}" height="${size}">`;
+  let s = `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Donut chart ${esc(opts.label || '')}" width="${size}" height="${size}">`;
   let a0 = -Math.PI / 2;
   for (const p of parts) {
     const frac = p.value / total, a1 = a0 + frac * Math.PI * 2;
@@ -177,27 +177,27 @@ export function donutChart(parts, opts = {}) {
   return s + '</svg>';
 }
 
-// Piramida penduduk (tiga kelompok umur × jenis kelamin).
-// bands: [{label, male, female}] — jumlah jiwa; male digambar ke kiri.
-// Label kelompok di kolom kiri; nilai di dalam batang bila muat, bila tidak
-// di luar batang.
+// Population pyramid (three age groups × sex).
+// bands: [{label, male, female}] — headcounts; males drawn to the left.
+// Group labels in the left column; values inside the bar when they fit,
+// otherwise outside it.
 export function pyramidChart(bands, opts = {}) {
   const w = opts.w || 560, h = opts.h || 220;
   const pad = { t: 26, r: 16, b: 24, l: 92 };
   const iw = w - pad.l - pad.r, half = iw / 2;
   const maxV = Math.max(...bands.flatMap((b) => [b.male, b.female]));
   const rowH = (h - pad.t - pad.b) / bands.length;
-  let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Piramida penduduk ${opts.year || ''}">`;
-  s += `<text x="${pad.l + half / 2}" y="14" text-anchor="middle" font-size="12" font-weight="700" fill="${C.male}">Laki-laki</text>`;
-  s += `<text x="${w - pad.r - half / 2}" y="14" text-anchor="middle" font-size="12" font-weight="700" fill="${C.female}">Perempuan</text>`;
+  let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Population pyramid ${opts.year || ''}">`;
+  s += `<text x="${pad.l + half / 2}" y="14" text-anchor="middle" font-size="12" font-weight="700" fill="${C.male}">Male</text>`;
+  s += `<text x="${w - pad.r - half / 2}" y="14" text-anchor="middle" font-size="12" font-weight="700" fill="${C.female}">Female</text>`;
   bands.forEach((b, i) => {
     const y = pad.t + i * rowH + 4, bh = rowH - 10;
     const mw = (b.male / maxV) * half, fw = (b.female / maxV) * half;
     const cx = pad.l + half;
     const midY = y + bh / 2 + 4;
     s += `<text x="${pad.l - 8}" y="${midY}" text-anchor="end" font-size="11.5" font-weight="600" fill="#0f172a">${esc(b.label)}</text>`;
-    s += `<rect x="${(cx - mw).toFixed(1)}" y="${y}" width="${mw.toFixed(1)}" height="${bh}" rx="2" fill="${C.male}"><title>${b.label} laki-laki: ${axisNum(b.male)} jiwa</title></rect>`;
-    s += `<rect x="${cx}" y="${y}" width="${fw.toFixed(1)}" height="${bh}" rx="2" fill="${C.female}"><title>${b.label} perempuan: ${axisNum(b.female)} jiwa</title></rect>`;
+    s += `<rect x="${(cx - mw).toFixed(1)}" y="${y}" width="${mw.toFixed(1)}" height="${bh}" rx="2" fill="${C.male}"><title>${b.label} male: ${axisNum(b.male)} people</title></rect>`;
+    s += `<rect x="${cx}" y="${y}" width="${fw.toFixed(1)}" height="${bh}" rx="2" fill="${C.female}"><title>${b.label} female: ${axisNum(b.female)} people</title></rect>`;
     if (mw >= 52) s += `<text x="${cx - 6}" y="${midY}" text-anchor="end" font-size="11.5" font-weight="700" fill="#fff">${axisNum(b.male)}</text>`;
     else s += `<text x="${cx - mw - 6}" y="${midY}" text-anchor="end" font-size="11.5" font-weight="600" fill="#0f172a">${axisNum(b.male)}</text>`;
     if (fw >= 52) s += `<text x="${cx + 6}" y="${midY}" font-size="11.5" font-weight="700" fill="#fff">${axisNum(b.female)}</text>`;
@@ -206,7 +206,7 @@ export function pyramidChart(bands, opts = {}) {
   return s + '</svg>';
 }
 
-// Sparkline kecil untuk kartu beranda.
+// Small sparkline for the home cards.
 export function sparkline(series, opts = {}) {
   const w = opts.w || 180, h = opts.h || 44;
   const vals = series.map((p) => p[1]);

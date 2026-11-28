@@ -1,5 +1,5 @@
-// pages/explorer.js — Jelajah Data: cari, saring per topik, pilih indikator,
-// atur rentang tahun dan jenis grafik, lihat tabel, unduh CSV.
+// pages/explorer.js — Data Explorer: search, filter by topic, pick an
+// indicator, set the year range and chart type, view the table, download CSV.
 
 import { META, TOPICS, byId, latest } from '../data/stats.js';
 import { compact, num, yearRange } from '../lib/format.js';
@@ -7,19 +7,19 @@ import { lineChart, barChart } from '../lib/charts.js';
 import { searchIndicators, sliceYears, globalYearRange, indicatorCsv, multiCsv } from '../lib/store.js';
 import { chartCard, sourceLine } from '../ui/components.js';
 
-const state = { q: '', topic: 'semua', id: 'pop-total', from: 2009, to: 2024, type: 'garis' };
+const state = { q: '', topic: 'all', id: 'pop-total', from: 2009, to: 2024, type: 'line' };
 
 export function renderExplorer(query) {
   const [gLo, gHi] = globalYearRange();
   if (query && query.q) state.q = decodeURIComponent(query.q);
-  const list = searchIndicators(state.q).filter((d) => state.topic === 'semua' || d.topic === state.topic);
+  const list = searchIndicators(state.q).filter((d) => state.topic === 'all' || d.topic === state.topic);
   const ind = byId(state.id) || list[0];
   if (ind) state.id = ind.id;
   const rows = ind ? sliceYears(ind, state.from, state.to) : [];
-  const chart = ind ? (state.type === 'batang'
+  const chart = ind ? (state.type === 'bar'
     ? barChart(rows, { label: ind.name, color: '#0e8a7b' })
     : lineChart(rows, { label: ind.name, color: '#1d5fae' })) : '';
-  const topicOpts = ['<option value="semua">Semua topik</option>'].concat(
+  const topicOpts = ['<option value="all">All topics</option>'].concat(
     TOPICS.map((t) => `<option value="${t.id}" ${state.topic === t.id ? 'selected' : ''}>${t.name}</option>`)).join('');
   const yearOpts = (sel) => {
     let o = '';
@@ -33,34 +33,34 @@ export function renderExplorer(query) {
       <span><span class="nm">${d.name}</span><br><span style="color:#64748b;font-size:.85rem">${d.unit} · ${yearRange(d.series)}</span></span>
       <span><span class="val">${val} ${d.unit}</span> <span class="yr">(${y})</span></span>
     </button>`;
-  }).join('') : '<p class="empty">Tidak ada indikator yang cocok. Coba kata kunci lain.</p>';
-  const tableRows = rows.map(([y, v]) => `<tr><td>${y}</td><td>${v.toLocaleString('id-ID')}</td></tr>`).join('');
+  }).join('') : '<p class="empty">No indicators match. Try different keywords.</p>';
+  const tableRows = rows.map(([y, v]) => `<tr><td>${y}</td><td>${v.toLocaleString('en-US')}</td></tr>`).join('');
   return `
-  <div class="crumbs"><a href="#/">Beranda</a> › Jelajah Data</div>
-  <div class="page-head"><h1>Jelajah Data</h1><p>Pilih indikator, atur rentang tahun dan jenis grafik, lalu unduh datanya. Semua ${''}indikator bersumber dari ${META.sourceName}.</p></div>
+  <div class="crumbs"><a href="#/">Home</a> › Data Explorer</div>
+  <div class="page-head"><h1>Data Explorer</h1><p>Pick an indicator, set the year range and chart type, then download the data. All ${''}indicators come from ${META.sourceName}.</p></div>
   <div class="controls">
-    <div class="field search-box"><label for="ex-q">Cari indikator</label>
-      <input id="ex-q" type="text" value="${state.q.replace(/"/g, '&quot;')}" placeholder="mis. inflasi, PDB, internet…" autocomplete="off"></div>
-    <div class="field"><label for="ex-topic">Topik</label><select id="ex-topic">${topicOpts}</select></div>
-    <div class="field"><label for="ex-from">Dari tahun</label><select id="ex-from">${yearOpts(state.from)}</select></div>
-    <div class="field"><label for="ex-to">Sampai tahun</label><select id="ex-to">${yearOpts(state.to)}</select></div>
-    <div class="field"><label for="ex-type">Jenis grafik</label>
-      <select id="ex-type"><option value="garis" ${state.type === 'garis' ? 'selected' : ''}>Garis</option><option value="batang" ${state.type === 'batang' ? 'selected' : ''}>Batang</option></select></div>
-    <button class="btn teal" id="ex-apply" type="button">Terapkan</button>
+    <div class="field search-box"><label for="ex-q">Search indicators</label>
+      <input id="ex-q" type="text" value="${state.q.replace(/"/g, '&quot;')}" placeholder="e.g. inflation, GDP, internet…" autocomplete="off"></div>
+    <div class="field"><label for="ex-topic">Topic</label><select id="ex-topic">${topicOpts}</select></div>
+    <div class="field"><label for="ex-from">From year</label><select id="ex-from">${yearOpts(state.from)}</select></div>
+    <div class="field"><label for="ex-to">To year</label><select id="ex-to">${yearOpts(state.to)}</select></div>
+    <div class="field"><label for="ex-type">Chart type</label>
+      <select id="ex-type"><option value="line" ${state.type === 'line' ? 'selected' : ''}>Line</option><option value="bar" ${state.type === 'bar' ? 'selected' : ''}>Bar</option></select></div>
+    <button class="btn teal" id="ex-apply" type="button">Apply</button>
   </div>
   ${ind ? `
-  ${chartCard(ind.name, `${ind.unit} · ${state.from}–${state.to} · ${rows.length} tahun ditampilkan`, chart, sourceLine(ind), ind.note)}
+  ${chartCard(ind.name, `${ind.unit} · ${state.from}–${state.to} · ${rows.length} years shown`, chart, sourceLine(ind), ind.note)}
   <div style="height:1rem"></div>
   <div class="card">
-    <h3>Tabel: ${ind.name}</h3>
-    <div class="table-wrap"><table class="data"><thead><tr><th>Tahun</th><th>${ind.name} (${ind.unit})</th></tr></thead><tbody>${tableRows || '<tr><td colspan="2">Tidak ada data pada rentang ini.</td></tr>'}</tbody></table></div>
+    <h3>Table: ${ind.name}</h3>
+    <div class="table-wrap"><table class="data"><thead><tr><th>Year</th><th>${ind.name} (${ind.unit})</th></tr></thead><tbody>${tableRows || '<tr><td colspan="2">No data in this range.</td></tr>'}</tbody></table></div>
     <div style="margin-top:.8rem;display:flex;gap:.6rem;flex-wrap:wrap">
-      <button class="btn" id="ex-csv" type="button">Unduh CSV (rentang ini)</button>
-      <a class="btn ghost" href="#/indikator/${ind.id}">Halaman indikator</a>
-      <a class="btn ghost" href="#/banding?a=${ind.id}">Bandingkan</a>
+      <button class="btn" id="ex-csv" type="button">Download CSV (this range)</button>
+      <a class="btn ghost" href="#/indicator/${ind.id}">Indicator page</a>
+      <a class="btn ghost" href="#/compare?a=${ind.id}">Compare</a>
     </div>
-  </div>` : '<p class="empty">Pilih indikator dari daftar di bawah.</p>'}
-  <h2 class="section-title">Indikator (${list.length})</h2>
+  </div>` : '<p class="empty">Pick an indicator from the list below.</p>'}
+  <h2 class="section-title">Indicators (${list.length})</h2>
   <div class="ind-list" id="ex-list">${listHtml}</div>`;
 }
 

@@ -1,25 +1,25 @@
-// format.js — pemformatan angka, satuan, dan perubahan untuk situs ini.
-// Semua angka ditampilkan dalam Bahasa Indonesia (pemisah ribuan titik,
-// desimal koma), sesuai konvensi yang dipakai BPS.
+// format.js — number, unit, and change formatting for this site.
+// All figures are shown in English (thousands comma, decimal point),
+// following the convention used by the World Bank.
 
-const nfInt = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
-const nf1 = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const nf2 = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const nfInt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+const nf1 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const nf2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-// Angka besar dipadatkan: 283.487.931 -> "283,5 jt"; 1.396.301.788.462 -> "1,40 T".
+// Large numbers compacted: 283,487,931 -> "283.5 M"; 1,396,301,788,462 -> "1.40 T".
 export function compact(n) {
   const a = Math.abs(n);
-  if (a >= 1e12) return nf2.format(n / 1e12).replace(',00', '') + ' T';
-  if (a >= 1e9) return nf2.format(n / 1e9).replace(',00', '') + ' M';
-  if (a >= 1e6) return nf1.format(n / 1e6) + ' jt';
+  if (a >= 1e12) return nf2.format(n / 1e12).replace('.00', '') + ' T';
+  if (a >= 1e9) return nf2.format(n / 1e9).replace('.00', '') + ' B';
+  if (a >= 1e6) return nf1.format(n / 1e6) + ' M';
   if (a >= 1e3) return nfInt.format(n);
   return nf2.format(n);
 }
 
-// Nilai penuh dengan pemisah ribuan, mis. 283.487.931.
+// Full value with thousands separators, e.g. 283,487,931.
 export function full(n) { return nfInt.format(n); }
 
-// Nilai dengan 1–2 desimal sesuai besarnya.
+// Value with 1–2 decimals depending on size.
 export function num(n) {
   const a = Math.abs(n);
   if (a >= 1000) return nfInt.format(Math.round(n));
@@ -27,17 +27,17 @@ export function num(n) {
   return nf2.format(n);
 }
 
-// Nilai + satuan, mis. "71,29 tahun".
+// Value + unit, e.g. "71.29 years".
 export function withUnit(n, unit) { return num(n) + ' ' + unit; }
 
-// Perubahan tahunan terakhir: "+0,81 poin" / "−2,07 poin" / null bila tak ada.
+// Latest year-on-year change: "+0.81 points" / "−2.07 points" / null when missing.
 export function changeText(delta) {
   if (delta === null || delta === undefined) return null;
   const sign = delta > 0 ? '+' : delta < 0 ? '−' : '';
-  return sign + nf2.format(Math.abs(delta)).replace(',00', '') + ' poin';
+  return sign + nf2.format(Math.abs(delta)).replace('.00', '') + ' points';
 }
 
-// Arah perubahan untuk pewarnaan: 'up' | 'down' | 'flat' | null.
+// Direction of change for colouring: 'up' | 'down' | 'flat' | null.
 export function changeDir(delta) {
   if (delta === null || delta === undefined) return null;
   if (delta > 0.005) return 'up';
@@ -45,15 +45,15 @@ export function changeDir(delta) {
   return 'flat';
 }
 
-// Tahun terakhir suatu deret, mis. 2024.
+// Last year of a series, e.g. 2024.
 export function lastYear(series) { return series[series.length - 1][0]; }
 
-// Rentang tahun deret, mis. "2009–2024".
+// Year range of a series, e.g. "2009–2024".
 export function yearRange(series) {
-  if (!series.length) return 'belum tersedia';
+  if (!series.length) return 'not available';
   const a = series[0][0], b = series[series.length - 1][0];
   return a === b ? String(a) : a + '–' + b;
 }
 
-// Jumlah tahun dengan data (bukan rentang), untuk label "16 tahun data".
+// Number of years with data (not the span), for labels like "16 years of data".
 export function yearCount(series) { return series.length; }

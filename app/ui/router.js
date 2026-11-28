@@ -1,8 +1,8 @@
-// router.js — perute hash untuk situs satu halaman ini.
-// Rute: #/ (beranda), #/topik/<id>, #/indikator/<id>, #/jelajah[?q=],
-// #/banding[?a=&b=], #/metodologi, #/tentang. Setiap halaman dirender
-// ulang dari data setiap kali hash berubah; kontrol yang mengubah keadaan
-// memicu event 'rerender'.
+// router.js — hash router for this single-page site.
+// Routes: #/ (home), #/topic/<id>, #/indicator/<id>, #/explorer[?q=],
+// #/compare[?a=&b=], #/methodology, #/about. Every page re-renders from
+// the data whenever the hash changes; controls that change state fire a
+// 'rerender' event.
 
 import { header, footer } from '../ui/components.js';
 import { renderHome, afterHome } from '../pages/home.js';
@@ -26,13 +26,13 @@ function parseHash() {
 }
 
 const TITLES = {
-  home: 'Nusantara Data — Statistik Indonesia',
-  topic: 'Topik — Nusantara Data',
-  indicator: 'Indikator — Nusantara Data',
-  explorer: 'Jelajah Data — Nusantara Data',
-  compare: 'Bandingkan — Nusantara Data',
-  methods: 'Metodologi & Sumber — Nusantara Data',
-  about: 'Tentang — Nusantara Data',
+  home: 'Nusantara Data — Indonesia Statistics',
+  topic: 'Topic — Nusantara Data',
+  indicator: 'Indicator — Nusantara Data',
+  explorer: 'Data Explorer — Nusantara Data',
+  compare: 'Compare — Nusantara Data',
+  methods: 'Methodology & Sources — Nusantara Data',
+  about: 'About — Nusantara Data',
 };
 
 export function render() {
@@ -41,21 +41,21 @@ export function render() {
   let html = '', title = TITLES.home, active = '#/', after = null, afterArg = null;
   if (seg.length === 0) {
     html = renderHome(); after = afterHome;
-  } else if (seg[0] === 'topik' && seg[1]) {
+  } else if (seg[0] === 'topic' && seg[1]) {
     html = renderTopic(seg[1]); title = TITLES.topic; active = '#/';
-  } else if (seg[0] === 'indikator' && seg[1]) {
+  } else if (seg[0] === 'indicator' && seg[1]) {
     html = renderIndicator(seg[1]); title = TITLES.indicator; active = '#/';
     after = afterIndicator; afterArg = seg[1];
-  } else if (seg[0] === 'jelajah') {
-    html = renderExplorer(query); title = TITLES.explorer; active = '#/jelajah'; after = afterExplorer;
-  } else if (seg[0] === 'banding') {
-    html = renderCompare(query); title = TITLES.compare; active = '#/banding'; after = afterCompare;
-  } else if (seg[0] === 'metodologi') {
-    html = renderMethods(); title = TITLES.methods; active = '#/metodologi';
-  } else if (seg[0] === 'tentang') {
-    html = renderAbout(); title = TITLES.about; active = '#/tentang';
+  } else if (seg[0] === 'explorer') {
+    html = renderExplorer(query); title = TITLES.explorer; active = '#/explorer'; after = afterExplorer;
+  } else if (seg[0] === 'compare') {
+    html = renderCompare(query); title = TITLES.compare; active = '#/compare'; after = afterCompare;
+  } else if (seg[0] === 'about') {
+    html = renderAbout(); title = TITLES.about; active = '#/about';
+  } else if (seg[0] === 'methodology') {
+    html = renderMethods(); title = TITLES.methods; active = '#/methodology';
   } else {
-    html = '<p class="empty">Halaman tidak ditemukan. <a href="#/">Kembali ke beranda</a>.</p>';
+    html = '<p class="empty">Page not found. <a href="#/">Back to home</a>.</p>';
   }
   document.title = title;
   app.innerHTML = header(active) + '<main class="wrap">' + html + '</main>' + footer();

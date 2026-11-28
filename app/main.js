@@ -1,4 +1,4 @@
-// main.js — titik masuk situs: jalankan perute hash saat DOM siap.
+// main.js — site entry point: run the hash router once the DOM is ready.
 import { initRouter } from './ui/router.js';
 
 if (document.readyState === 'loading') {

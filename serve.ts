@@ -1,7 +1,7 @@
-// serve.ts — server statis kecil untuk melihat situs di peramban sendiri:
+// serve.ts — a small static server for viewing the site in your own browser:
 //   node serve.ts            (http://localhost:8080)
 //   node serve.ts --port 8137
-// Hanya melayani file di bawah app/; tidak ada yang lain.
+// Serves only files under app/; nothing else.
 
 import { createServer } from 'node:http';
 import { existsSync, readFileSync } from 'node:fs';
@@ -34,4 +34,4 @@ createServer((req, res) => {
   }
   res.writeHead(200, { 'content-type': MIME[extname(file)] ?? 'application/octet-stream' });
   res.end(readFileSync(file));
-}).listen(port, () => console.log(`Nusantara Data di http://localhost:${port}/`));
+}).listen(port, () => console.log(`Nusantara Data at http://localhost:${port}/`));

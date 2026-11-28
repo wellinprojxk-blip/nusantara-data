@@ -1,6 +1,6 @@
-/* main.css — gaya portal statistik Nusantara Data.
-   Palet: navy gelap untuk header, aksen teal dan amber, teks slate.
-   Tipografi: system font stack (tanpa font jarak jauh). */
+/* main.css — styles for the Nusantara Data statistics portal.
+   Palette: dark navy for the header, teal and amber accents, slate text.
+   Typography: system font stack (no remote fonts). */
 
 :root {
   --navy: #0f2a43;
@@ -38,7 +38,7 @@ h1, h2, h3 { line-height: 1.25; margin: 0 0 0.5rem; }
 p { margin: 0 0 0.75rem; }
 svg { display: block; max-width: 100%; height: auto; }
 
-/* ---- Header & navigasi ---- */
+/* ---- Header & navigation ---- */
 .site-header {
   background: var(--navy);
   color: #fff;
@@ -73,7 +73,7 @@ svg { display: block; max-width: 100%; height: auto; }
 .main-nav a:hover { background: var(--navy-2); color: #fff; text-decoration: none; }
 .main-nav a.active { background: var(--teal); color: #fff; }
 
-/* ---- Tata letak ---- */
+/* ---- Layout ---- */
 .wrap { max-width: 1180px; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
 .hero {
   background: linear-gradient(120deg, var(--navy) 0%, #155e75 70%, var(--teal) 100%);
@@ -99,7 +99,7 @@ svg { display: block; max-width: 100%; height: auto; }
 .card h3 { font-size: 1.02rem; }
 .card .source { font-size: 0.78rem; color: var(--muted); margin-top: 0.6rem; }
 
-/* ---- Kartu KPI ---- */
+/* ---- KPI cards ---- */
 .kpi-card { display: block; color: var(--ink); }
 .kpi-card:hover { text-decoration: none; border-color: var(--teal); }
 .kpi-label { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
@@ -112,7 +112,7 @@ svg { display: block; max-width: 100%; height: auto; }
 .kpi-year { font-size: 0.78rem; color: var(--muted); }
 .kpi-why { font-size: 0.82rem; color: var(--muted); margin-top: 0.35rem; }
 
-/* ---- Kartu topik ---- */
+/* ---- Topic cards ---- */
 .topic-card { display: block; color: var(--ink); }
 .topic-card:hover { text-decoration: none; border-color: var(--teal); }
 .topic-icon { font-size: 1.5rem; }
@@ -120,7 +120,7 @@ svg { display: block; max-width: 100%; height: auto; }
 .topic-card p { color: var(--muted); font-size: 0.9rem; }
 .topic-count { font-size: 0.82rem; font-weight: 700; color: var(--teal); }
 
-/* ---- Breadcrumb & halaman ---- */
+/* ---- Breadcrumb & pages ---- */
 .crumbs { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.6rem; }
 .crumbs a { color: var(--muted); }
 .page-head { margin-bottom: 1rem; }
@@ -137,7 +137,7 @@ svg { display: block; max-width: 100%; height: auto; }
 }
 .note b { color: #92400e; }
 
-/* ---- Tabel ---- */
+/* ---- Tables ---- */
 table.data { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
 table.data th, table.data td { padding: 0.45rem 0.6rem; text-align: right; border-bottom: 1px solid var(--line); }
 table.data th:first-child, table.data td:first-child { text-align: left; }
@@ -145,7 +145,7 @@ table.data th { background: #f8fafc; font-weight: 700; }
 table.data tr:hover td { background: #f8fafc; }
 .table-wrap { overflow-x: auto; }
 
-/* ---- Kontrol ---- */
+/* ---- Controls ---- */
 .controls {
   display: flex; gap: 0.7rem; flex-wrap: wrap; align-items: end;
   background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
@@ -170,7 +170,7 @@ table.data tr:hover td { background: #f8fafc; }
 .search-box { flex: 1; min-width: 14rem; }
 .search-box input { width: 100%; }
 
-/* ---- Daftar indikator ---- */
+/* ---- Indicator list ---- */
 .ind-list { display: grid; gap: 0.6rem; }
 .ind-row {
   display: flex; gap: 0.8rem; align-items: baseline; justify-content: space-between;

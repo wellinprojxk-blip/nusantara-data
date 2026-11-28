@@ -1,9 +1,9 @@
-// store.js — pencarian, penyaringan, dan perbandingan indikator.
-// Murni fungsi atas data/stats.js; tidak menyimpan apa pun di luar memori.
+// store.js — indicator search, filtering, and comparison.
+// Pure functions over data/stats.js; nothing is stored outside memory.
 
 import { INDICATORS, TOPICS, byId, topicById } from '../data/stats.js';
 
-// Cari indikator berdasarkan kata kunci (nama, unit, kode WDI, topik).
+// Find indicators by keyword (name, unit, WDI code, topic).
 export function searchIndicators(q) {
   const needle = (q || '').trim().toLowerCase();
   if (!needle) return INDICATORS;
@@ -14,29 +14,29 @@ export function searchIndicators(q) {
   });
 }
 
-// Indikator dalam satu topik, diurutkan seperti di file data.
+// Indicators in one topic, in the order of the data file.
 export function topicIndicators(topicId) {
   return INDICATORS.filter((d) => d.topic === topicId);
 }
 
-// Daftar topik beserta jumlah indikatornya (untuk kartu beranda).
+// Topics with their indicator counts (for the home topic cards).
 export function topicSummary() {
   return TOPICS.map((t) => ({ ...t, count: topicIndicators(t.id).length }));
 }
 
-// Deret yang dipotong ke rentang tahun [from, to].
+// A series cut to the year range [from, to].
 export function sliceYears(ind, from, to) {
   return ind.series.filter(([y]) => y >= from && y <= to);
 }
 
-// Tahun minimum dan maksimum yang tersedia di seluruh data.
+// Minimum and maximum years available across all data.
 export function globalYearRange() {
   let lo = Infinity, hi = -Infinity;
   for (const d of INDICATORS) for (const [y] of d.series) { if (y < lo) lo = y; if (y > hi) hi = y; }
   return [lo, hi];
 }
 
-// Siapkan data banding: dua indikator + tahun yang sama-sama tersedia.
+// Prepare compare data: two indicators + the years both have.
 export function comparePair(aId, bId) {
   const a = byId(aId), b = byId(bId);
   if (!a || !b) return null;
@@ -46,16 +46,16 @@ export function comparePair(aId, bId) {
   return { a, b, years: aRows.map(([y]) => y), aRows, bRows };
 }
 
-// Unduh CSV: deret satu indikator sebagai teks CSV.
+// Download CSV: one indicator's series as CSV text.
 export function indicatorCsv(ind) {
-  const lines = ['tahun,nilai,satuan', ...ind.series.map(([y, v]) => `${y},${v},"${ind.unit}"`)];
+  const lines = ['year,value,unit', ...ind.series.map(([y, v]) => `${y},${v},"${ind.unit}"`)];
   return lines.join('\n');
 }
 
-// Unduh CSV: beberapa indikator berdampingan per tahun.
+// Download CSV: several indicators side by side per year.
 export function multiCsv(inds) {
   const years = [...new Set(inds.flatMap((d) => d.series.map(([y]) => y)))].sort((x, y) => x - y);
-  const head = ['tahun', ...inds.map((d) => `"${d.name} (${d.unit})"`)].join(',');
+  const head = ['year', ...inds.map((d) => `"${d.name} (${d.unit})"`)].join(',');
   const lines = years.map((y) => {
     const vals = inds.map((d) => {
       const row = d.series.find(([yy]) => yy === y);
