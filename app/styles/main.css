@@ -1,0 +1,203 @@
+/* main.css — gaya portal statistik Nusantara Data.
+   Palet: navy gelap untuk header, aksen teal dan amber, teks slate.
+   Tipografi: system font stack (tanpa font jarak jauh). */
+
+:root {
+  --navy: #0f2a43;
+  --navy-2: #14365a;
+  --teal: #0e8a7b;
+  --blue: #1d5fae;
+  --amber: #d97706;
+  --coral: #dc4a3a;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(15, 42, 67, 0.12), 0 4px 14px rgba(15, 42, 67, 0.06);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.55;
+  font-size: 16px;
+}
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+h1, h2, h3 { line-height: 1.25; margin: 0 0 0.5rem; }
+p { margin: 0 0 0.75rem; }
+svg { display: block; max-width: 100%; height: auto; }
+
+/* ---- Header & navigasi ---- */
+.site-header {
+  background: var(--navy);
+  color: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+.header-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0.7rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 0.6rem; color: #fff; }
+.brand:hover { text-decoration: none; }
+.brand-mark {
+  width: 38px; height: 38px; border-radius: 9px;
+  background: linear-gradient(135deg, var(--teal), var(--blue));
+  display: grid; place-items: center;
+  font-size: 20px; font-weight: 800;
+}
+.brand-name { font-size: 1.25rem; font-weight: 800; letter-spacing: 0.2px; }
+.brand-sub { font-size: 0.72rem; color: #b6c7d8; display: block; margin-top: -2px; }
+.main-nav { display: flex; gap: 0.25rem; flex-wrap: wrap; margin-left: auto; }
+.main-nav a {
+  color: #dbe7f3; padding: 0.45rem 0.7rem; border-radius: 8px; font-size: 0.92rem; font-weight: 600;
+}
+.main-nav a:hover { background: var(--navy-2); color: #fff; text-decoration: none; }
+.main-nav a.active { background: var(--teal); color: #fff; }
+
+/* ---- Tata letak ---- */
+.wrap { max-width: 1180px; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+.hero {
+  background: linear-gradient(120deg, var(--navy) 0%, #155e75 70%, var(--teal) 100%);
+  color: #fff; border-radius: var(--radius);
+  padding: 1.6rem 1.6rem 1.4rem; margin-bottom: 1.25rem;
+}
+.hero h1 { font-size: 1.7rem; margin-bottom: 0.35rem; }
+.hero p { color: #d7e6f2; max-width: 62ch; margin-bottom: 0.9rem; }
+.hero .meta { font-size: 0.85rem; color: #a9c4d8; }
+.hero .meta b { color: #fff; }
+.section-title { font-size: 1.3rem; margin: 1.6rem 0 0.2rem; }
+.section-sub { color: var(--muted); margin-bottom: 0.9rem; max-width: 70ch; }
+.grid { display: grid; gap: 1rem; }
+.grid.kpi { grid-template-columns: repeat(4, 1fr); }
+.grid.topics { grid-template-columns: repeat(4, 1fr); }
+.grid.charts { grid-template-columns: repeat(2, 1fr); }
+.grid.three { grid-template-columns: repeat(3, 1fr); }
+.card {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 1rem 1.1rem;
+}
+.card h3 { font-size: 1.02rem; }
+.card .source { font-size: 0.78rem; color: var(--muted); margin-top: 0.6rem; }
+
+/* ---- Kartu KPI ---- */
+.kpi-card { display: block; color: var(--ink); }
+.kpi-card:hover { text-decoration: none; border-color: var(--teal); }
+.kpi-label { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.kpi-value { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.5px; margin: 0.15rem 0; }
+.kpi-unit { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+.kpi-change { font-size: 0.85rem; font-weight: 700; }
+.kpi-change.up { color: var(--teal); }
+.kpi-change.down { color: var(--coral); }
+.kpi-change.flat { color: var(--muted); }
+.kpi-year { font-size: 0.78rem; color: var(--muted); }
+.kpi-why { font-size: 0.82rem; color: var(--muted); margin-top: 0.35rem; }
+
+/* ---- Kartu topik ---- */
+.topic-card { display: block; color: var(--ink); }
+.topic-card:hover { text-decoration: none; border-color: var(--teal); }
+.topic-icon { font-size: 1.5rem; }
+.topic-card h3 { margin-top: 0.3rem; }
+.topic-card p { color: var(--muted); font-size: 0.9rem; }
+.topic-count { font-size: 0.82rem; font-weight: 700; color: var(--teal); }
+
+/* ---- Breadcrumb & halaman ---- */
+.crumbs { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.6rem; }
+.crumbs a { color: var(--muted); }
+.page-head { margin-bottom: 1rem; }
+.page-head h1 { font-size: 1.6rem; }
+.page-head p { color: var(--muted); max-width: 72ch; }
+.chart-card h3 { font-size: 1.02rem; }
+.chart-card .chart-sub { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.4rem; }
+.legend { display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.85rem; margin-top: 0.4rem; }
+.legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.note {
+  background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px;
+  padding: 0.6rem 0.8rem; font-size: 0.88rem; margin: 0.7rem 0;
+}
+.note b { color: #92400e; }
+
+/* ---- Tabel ---- */
+table.data { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+table.data th, table.data td { padding: 0.45rem 0.6rem; text-align: right; border-bottom: 1px solid var(--line); }
+table.data th:first-child, table.data td:first-child { text-align: left; }
+table.data th { background: #f8fafc; font-weight: 700; }
+table.data tr:hover td { background: #f8fafc; }
+.table-wrap { overflow-x: auto; }
+
+/* ---- Kontrol ---- */
+.controls {
+  display: flex; gap: 0.7rem; flex-wrap: wrap; align-items: end;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 0.9rem 1rem; margin-bottom: 1rem; box-shadow: var(--shadow);
+}
+.field { display: flex; flex-direction: column; gap: 0.25rem; }
+.field label { font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+.field select, .field input[type="text"], .field input[type="number"] {
+  font: inherit; font-size: 0.95rem; padding: 0.5rem 0.6rem;
+  border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; min-width: 10rem;
+}
+.btn {
+  font: inherit; font-weight: 700; font-size: 0.95rem; cursor: pointer;
+  border: 1px solid var(--blue); background: var(--blue); color: #fff;
+  padding: 0.55rem 1rem; border-radius: 8px;
+}
+.btn:hover { background: #174d8f; }
+.btn.ghost { background: #fff; color: var(--blue); }
+.btn.ghost:hover { background: #eff6ff; }
+.btn.teal { background: var(--teal); border-color: var(--teal); }
+.btn.teal:hover { background: #0b6e61; }
+.search-box { flex: 1; min-width: 14rem; }
+.search-box input { width: 100%; }
+
+/* ---- Daftar indikator ---- */
+.ind-list { display: grid; gap: 0.6rem; }
+.ind-row {
+  display: flex; gap: 0.8rem; align-items: baseline; justify-content: space-between;
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  padding: 0.7rem 0.9rem; box-shadow: var(--shadow);
+}
+.ind-row:hover { border-color: var(--teal); }
+.ind-row .nm { font-weight: 700; }
+.ind-row .val { font-weight: 800; white-space: nowrap; }
+.ind-row .yr { color: var(--muted); font-size: 0.82rem; white-space: nowrap; }
+.empty { color: var(--muted); padding: 1rem; text-align: center; }
+
+/* ---- Footer ---- */
+.site-footer { border-top: 1px solid var(--line); background: #fff; }
+.footer-inner { max-width: 1180px; margin: 0 auto; padding: 1.4rem 1rem 2rem; font-size: 0.88rem; color: var(--muted); }
+.footer-inner nav { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
+
+/* ---- Responsif ---- */
+@media (max-width: 900px) {
+  .grid.kpi, .grid.topics { grid-template-columns: repeat(2, 1fr); }
+  .grid.charts, .grid.three { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 1.4rem; }
+}
+@media (max-width: 520px) {
+  .grid.kpi, .grid.topics { grid-template-columns: 1fr; }
+  .header-inner { gap: 0.6rem; }
+  .main-nav a { padding: 0.4rem 0.5rem; font-size: 0.86rem; }
+  .kpi-value { font-size: 1.45rem; }
+  .wrap { padding: 0.9rem 0.7rem 2.5rem; }
+}
